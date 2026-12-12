@@ -1,4 +1,20 @@
 ---
+- :id: 865
+  :src: https://akabane.keizai.biz/mapnews/865
+  :lat: 35.777615
+  :lng: 139.7209868
+  :link: https://akabane.keizai.biz
+  :date: 2000.01.23
+  :image: "/images/akabane.png"
+  :title: 404_Not_Found
+- :id: 864
+  :src: https://akabane.keizai.biz/mapnews/864
+  :lat: 35.7549144
+  :lng: 139.7365652
+  :link: https://akabane.keizai.biz/headline/864/
+  :date: 2026.12.11
+  :image: https://images.keizai.biz/akabane_keizai/headline/1796964443_photo.jpg
+  :title: 北区ビジネスプランコンテスト　料亭「天然自笑軒」跡地の活用案が最優秀賞
 - :id: 863
   :src: https://akabane.keizai.biz/mapnews/863
   :lat: 35.7713507

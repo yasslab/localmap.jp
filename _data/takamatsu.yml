@@ -1,4 +1,12 @@
 ---
+- :id: 1682
+  :src: https://takamatsu.keizai.biz/mapnews/1682
+  :lat: 34.28292369
+  :lng: 134.026524007824
+  :link: https://takamatsu.keizai.biz
+  :date: 2000.01.23
+  :image: "/images/takamatsu.png"
+  :title: 404_Not_Found
 - :id: 1681
   :src: https://takamatsu.keizai.biz/mapnews/1681
   :lat: 34.353019
