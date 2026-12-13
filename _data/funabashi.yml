@@ -1,4 +1,12 @@
 ---
+- :id: 3863
+  :src: https://funabashi.keizai.biz/mapnews/3863
+  :lat: 35.70174
+  :lng: 139.9831875
+  :link: https://funabashi.keizai.biz
+  :date: 2000.01.23
+  :image: "/images/funabashi.png"
+  :title: 404_Not_Found
 - :id: 3862
   :src: https://funabashi.keizai.biz/mapnews/3862
   :lat: 35.699856
