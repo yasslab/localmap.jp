@@ -1,4 +1,12 @@
 ---
+- :id: 1185
+  :src: https://chichibu.keizai.biz/mapnews/1185
+  :lat: 35.9988245
+  :lng: 139.0794146
+  :link: https://chichibu.keizai.biz
+  :date: 2000.01.23
+  :image: "/images/chichibu.png"
+  :title: 404_Not_Found
 - :id: 1184
   :src: https://chichibu.keizai.biz/mapnews/1184
   :lat: 36.070856
