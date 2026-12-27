@@ -65,6 +65,25 @@ class UpsertGeojsonTest < Minitest::Test
     assert_equal radio.size, radio.map { |r| r[:video] }.uniq.size, '同じ動画が重複している'
   end
 
+  def test_同じ座標の記事は一つのマーカーから全件読める
+    markers = YAML.unsafe_load_file("_data/#{AREA}.yml", symbolize_names: true)
+    groups = markers.reject { |m| m[:title].chomp == '404_Not_Found' }
+                    .group_by { |m| [m[:lng], m[:lat]] }
+    features = generate_features
+    assert_equal groups.size, features.size
+    assert_equal groups.keys, features.map { |f| f['geometry']['coordinates'] }
+    features.each do |feature|
+      articles = groups.fetch(feature['geometry']['coordinates'])
+      desc = feature['properties']['description']
+      assert_equal articles.map { |m| m[:id] }, desc.scan(%r{/headline/(\d+)/}).flatten.uniq.map(&:to_i)
+      if articles.size > 1
+        assert_includes desc, "この場所の記事（#{articles.size}件）"
+      else
+        refute_includes desc, 'lm-stories'
+      end
+    end
+  end
+
   private
 
   def radio
@@ -72,15 +91,19 @@ class UpsertGeojsonTest < Minitest::Test
   end
 
   # 生成物（gitignore 済み）を書き換えるので、終わったら元に戻す
-  def generate_descriptions
+  def generate_features
     before = OUTPUTS.to_h { |f| [f, File.exist?(f) ? File.read(f) : nil] }
     system('ruby', 'upsert_geojson.rb', AREA, out: File::NULL, exception: true)
-    features = JSON.parse(File.read(OUTPUTS.first))['features']
-    features.to_h do |f|
-      desc = f['properties']['description']
-      [desc[%r{/headline/(\d+)/}, 1].to_i, desc]
-    end
+    JSON.parse(File.read(OUTPUTS.first))['features']
   ensure
     before&.each { |f, body| body ? File.write(f, body) : File.delete(f) }
+  end
+
+  def generate_descriptions
+    generate_features.flat_map do |feature|
+      desc = feature['properties']['description']
+      articles = desc.scan(%r{<article>(.*?)</article>}).flatten
+      articles.empty? ? [desc] : articles
+    end.to_h { |desc| [desc[%r{/headline/(\d+)/}, 1].to_i, desc] }
   end
 end
