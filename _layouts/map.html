@@ -39,6 +39,17 @@
 	height:    auto;
       }
 
+      .lm-stories {
+        max-height: min(45vh, 320px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      .lm-stories article + article {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #ccc;
+      }
+
       /* ポップアップ: 記事（青）とラジオ（赤・サムネイル付き）を見た目で分ける */
       .lm-label {
         display: inline-block;

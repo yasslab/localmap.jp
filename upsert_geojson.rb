@@ -51,15 +51,7 @@ def short_radio_title(title)
   title.sub(/【#?馬場経ラジオ】/, '').sub('今宵もゆるりと高田馬場から雑談', '雑談').strip
 end
 
-features    = []
-description = ''
-
-# Prototype: https://github.com/yasslab/localmap.jp/pull/11
-#dups_coords = marker_data.map{|m| [m[:lng], m[:lat]] }.tally.select{|k,v| v > 1}
-
-marker_data.each do |marker|
-  next if marker[:title].chomp.eql? '404_Not_Found'
-
+def article_description(marker, videos)
   description = <<~DESCRIPTION
     <a target='_blank' rel='noopener' href='#{marker[:link]}'>
       <img src='#{marker[:image]}' alt='#{marker[:title]}' width='100%' loading='lazy' />
@@ -70,7 +62,6 @@ marker_data.each do |marker|
 
   # ラジオの回がある記事は、記事（📰）とラジオ（🎙️・サムネイル付き）を見た目で分ける。
   # 見た目は _layouts/map.html の .lm-* で定める
-  videos = radio_videos[marker[:id]]
   unless videos.empty?
     description = "<div class='lm-article'><span class='lm-label lm-label-article'>📰 記事を読む</span>#{description}</div>"
     videos.each do |video|
@@ -83,20 +74,27 @@ marker_data.each do |marker|
     end
   end
 
-  # Prototype: https://github.com/yasslab/localmap.jp/pull/11
-  #if not dups_coords[[marker[:lng], marker[:lat]]].nil?
-  #  marker[:lng] = (marker[:lng].floor(4).to_s + rand(100).to_s).to_f
-  #  marker[:lat] = (marker[:lat].floor(4).to_s + rand(100).to_s).to_f
-  #end
+  description.gsub("\n  ", '').gsub("\n", '')
+end
 
-  features << {
+# 同じ座標の記事は位置をずらさず、ひとつのポップアップに掲載順でまとめる。
+locations = marker_data.reject { |m| m[:title].chomp == '404_Not_Found' }
+                       .group_by { |m| [m[:lng], m[:lat]] }
+features = locations.map do |coordinates, markers|
+  articles = markers.map { |marker| article_description(marker, radio_videos[marker[:id]]) }
+  description = if articles.one?
+    articles.first
+  else
+    label = "この場所の記事（#{articles.size}件）"
+    stories = articles.map { |article| "<article>#{article}</article>" }.join
+    "<strong>#{label}</strong><div class='lm-stories' tabindex='0' role='region' aria-label='#{label}'>#{stories}</div>"
+  end
+
+  {
     type: "Feature",
     geometry: {
       type: "Point",
-      coordinates: [
-        marker[:lng],
-        marker[:lat],
-      ],
+      coordinates: coordinates,
     },
     properties: {
       'marker-size'   => 'small',
@@ -104,7 +102,7 @@ marker_data.each do |marker|
       'marker-symbol' => 'minkei',
       #'marker-color'  => 'rgba(45, 105, 176, 0.7)', # Minkei Blue
       'marker-color' => 'rgba(237, 208, 70, 0.8)',   # Minkei Yellow
-      description: description.gsub("\n  ", '').gsub("\n", ''),
+      description: description,
     }
   }
 end
